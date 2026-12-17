@@ -168,7 +168,7 @@ void setUp( void )
 
     for( uint32_t irqId = 0u; NVIC_PERIPH_IRQ_SIZE > irqId; irqId++ )
     {
-        utTim_Isr[ irqId ] = NULL;
+        utTim_Isr[ irqId ] = TIM_NULL_PTR;
     }
 
     utTim_HandlerCallCnt    = 0u;
@@ -278,14 +278,14 @@ void Ut_Tim_Get_DefaultConfig_ReturnsDefaults( void )
 
 
 /**
- * \brief   Tim_Get_DefaultConfig() rejects NULL pointer.
+ * \brief   Tim_Get_DefaultConfig() rejects TIM_NULL_PTR pointer.
  *
  * \par Expected results
  * - TIM_REQUEST_ERROR.
  */
 void Ut_Tim_Get_DefaultConfig_NullPtr_ReturnsError( void )
 {
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_DefaultConfig( NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_DefaultConfig( TIM_NULL_PTR ) );
 }
 
 /* ======================== COUNTER START / STOP ============================ */
@@ -415,7 +415,7 @@ void Ut_Tim_Get_PeriphState_ReadsCounterEnable( void )
 /**
  * \brief   Tim_Get_PeriphState() rejects invalid arguments.
  *
- * \details Calls the function with peripheral out of range and with NULL pointer.
+ * \details Calls the function with peripheral out of range and with TIM_NULL_PTR pointer.
  *
  * \par Expected results
  * - TIM_REQUEST_ERROR in both cases.
@@ -425,7 +425,7 @@ void Ut_Tim_Get_PeriphState_InvalidArgs_ReturnsError( void )
     tim_FunctionState_t periphState = TIM_FUNCTION_INACTIVE;
 
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_PeriphState( TIM_PERIPH_CNT, &periphState ) );
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_PeriphState( TIM_PERIPH_3, NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_PeriphState( TIM_PERIPH_3, TIM_NULL_PTR ) );
 }
 
 /* ============================ INTERNAL CLOCK ============================== */
@@ -525,7 +525,7 @@ void Ut_Tim_Set_ClkInternal_RccError_ReturnsErrorWithoutWrite( void )
 {
     tim_FreqHz_t trueFreq = 0u;
 
-    Rcc_Get_PeriphClk_ExpectAndReturn( RCC_PERIPH_TIM3, NULL, RCC_REQUEST_ERROR );
+    Rcc_Get_PeriphClk_ExpectAndReturn( RCC_PERIPH_TIM3, TIM_NULL_PTR, RCC_REQUEST_ERROR );
     Rcc_Get_PeriphClk_IgnoreArg_periphClk();
 
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_ClkInternal( TIM_PERIPH_3, 1000000u, &trueFreq ) );
@@ -537,7 +537,7 @@ void Ut_Tim_Set_ClkInternal_RccError_ReturnsErrorWithoutWrite( void )
 /**
  * \brief   Tim_Set_ClkInternal() rejects invalid arguments.
  *
- * \details Calls the function with peripheral out of range, frequency 0 and NULL
+ * \details Calls the function with peripheral out of range, frequency 0 and TIM_NULL_PTR
  *          pointer.
  *
  * \par Expected results
@@ -549,7 +549,7 @@ void Ut_Tim_Set_ClkInternal_InvalidArgs_ReturnsErrorWithoutRccAccess( void )
 
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_ClkInternal( TIM_PERIPH_CNT, 1000000u, &trueFreq ) );
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_ClkInternal( TIM_PERIPH_3,   0u,       &trueFreq ) );
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_ClkInternal( TIM_PERIPH_3,   1000000u, NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_ClkInternal( TIM_PERIPH_3,   1000000u, TIM_NULL_PTR ) );
 }
 
 
@@ -574,14 +574,14 @@ void Ut_Tim_Get_ClkInternal_CalculatesCounterFrequency( void )
 
 
 /**
- * \brief   Tim_Get_ClkInternal() rejects NULL pointer.
+ * \brief   Tim_Get_ClkInternal() rejects TIM_NULL_PTR pointer.
  *
  * \par Expected results
  * - TIM_REQUEST_ERROR.
  */
 void Ut_Tim_Get_ClkInternal_NullPtr_ReturnsError( void )
 {
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_ClkInternal( TIM_PERIPH_3, NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_ClkInternal( TIM_PERIPH_3, TIM_NULL_PTR ) );
 }
 
 
@@ -698,11 +698,11 @@ void Ut_Tim_Set_Counter_ValueAboveResolution_ReturnsErrorWithoutWrite( void )
 /**
  * \brief   Tim_Get_Counter() reads counter.
  *
- * \details CNT = 0x4321, reads TIM3 counter, then calls the function with NULL.
+ * \details CNT = 0x4321, reads TIM3 counter, then calls the function with TIM_NULL_PTR.
  *
  * \par Expected results
  * - TIM_REQUEST_OK, counter 0x4321.
- * - NULL pointer: TIM_REQUEST_ERROR.
+ * - TIM_NULL_PTR pointer: TIM_REQUEST_ERROR.
  */
 void Ut_Tim_Get_Counter_ReadsCounter( void )
 {
@@ -713,7 +713,7 @@ void Ut_Tim_Get_Counter_ReadsCounter( void )
     TEST_ASSERT_EQUAL( TIM_REQUEST_OK, Tim_Get_Counter( TIM_PERIPH_3, &counterValue ) );
     TEST_ASSERT_EQUAL_HEX32( 0x4321u, counterValue );
 
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_Counter( TIM_PERIPH_3, NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_Counter( TIM_PERIPH_3, TIM_NULL_PTR ) );
 }
 
 
@@ -916,7 +916,7 @@ void Ut_Tim_Set_CounterDirection_RunningTimer_ReturnsErrorWithoutWrite( void )
 /**
  * \brief   Counter direction functions reject invalid arguments.
  *
- * \details Calls setter with direction and peripheral out of range, getter with NULL
+ * \details Calls setter with direction and peripheral out of range, getter with TIM_NULL_PTR
  *          pointer and peripheral out of range.
  *
  * \par Expected results
@@ -928,7 +928,7 @@ void Ut_Tim_Set_CounterDirection_InvalidArgs_ReturnsError( void )
 
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_CounterDirection( TIM_PERIPH_3, TIM_COUNTER_DIR_CNT ) );
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_CounterDirection( TIM_PERIPH_CNT, TIM_COUNTER_DIR_UP ) );
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_CounterDirection( TIM_PERIPH_3, NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_CounterDirection( TIM_PERIPH_3, TIM_NULL_PTR ) );
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_CounterDirection( TIM_PERIPH_CNT, &counterDir ) );
 }
 
@@ -1330,7 +1330,7 @@ void Ut_Tim_Init_ClockAlreadyActive_DoesNotReactivate( void )
     static rcc_FunctionState_t clockState = RCC_FUNCTION_ACTIVE;
     tim_PeriphConfig_t         config     = Ut_Tim_Get_Config( TIM_PERIPH_3 );
 
-    Rcc_Get_PeriphState_ExpectAndReturn( RCC_PERIPH_TIM3, NULL, RCC_REQUEST_OK );
+    Rcc_Get_PeriphState_ExpectAndReturn( RCC_PERIPH_TIM3, TIM_NULL_PTR, RCC_REQUEST_OK );
     Rcc_Get_PeriphState_IgnoreArg_funcState();
     Rcc_Get_PeriphState_ReturnThruPtr_funcState( &clockState );
     Ut_Tim_Expect_PeriphClk( RCC_PERIPH_TIM3, UT_TIM_CLK_HZ );
@@ -1372,14 +1372,14 @@ void Ut_Tim_Init_PwmChannelWithPin_ConfiguresPinAndChannel( void )
 
 
 /**
- * \brief   Tim_Init() rejects NULL configuration.
+ * \brief   Tim_Init() rejects TIM_NULL_PTR configuration.
  *
  * \par Expected results
  * - TIM_REQUEST_ERROR, no RCC / GPIO / NVIC call (strict mocks).
  */
 void Ut_Tim_Init_NullConfig_ReturnsErrorWithoutAccess( void )
 {
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Init( NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Init( TIM_NULL_PTR ) );
 }
 
 
@@ -1409,7 +1409,7 @@ void Ut_Tim_Init_RccError_ReturnsErrorWithoutRegisterAccess( void )
 {
     tim_PeriphConfig_t config = Ut_Tim_Get_Config( TIM_PERIPH_3 );
 
-    Rcc_Get_PeriphState_ExpectAndReturn( RCC_PERIPH_TIM3, NULL, RCC_REQUEST_ERROR );
+    Rcc_Get_PeriphState_ExpectAndReturn( RCC_PERIPH_TIM3, TIM_NULL_PTR, RCC_REQUEST_ERROR );
     Rcc_Get_PeriphState_IgnoreArg_funcState();
 
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Init( &config ) );
@@ -1575,7 +1575,7 @@ void Ut_Tim_InitBase_SlaveModeWithExternalInputClock_ReturnsError( void )
  * \brief   Tim_InitBase() rejects invalid configurations.
  *
  * \details Calls the function with counter direction out of range, invalid update
- *          event state, invalid auto-reload preload state and NULL configuration.
+ *          event state, invalid auto-reload preload state and TIM_NULL_PTR configuration.
  *
  * \par Expected results
  * - TIM_REQUEST_ERROR in all cases, CR1 and SMCR stay 0.
@@ -1595,7 +1595,7 @@ void Ut_Tim_InitBase_InvalidConfig_ReturnsErrorWithoutWrite( void )
     config.AutoreloadPreloadState = (tim_FunctionState_t)( TIM_FUNCTION_ACTIVE + 1u );
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_InitBase( &config ) );
 
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_InitBase( NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_InitBase( TIM_NULL_PTR ) );
 
     TEST_ASSERT_EQUAL_HEX32( 0u, TIM3->CR1 );
     TEST_ASSERT_EQUAL_HEX32( 0u, TIM3->SMCR );
@@ -1795,7 +1795,7 @@ void Ut_Tim_Deinit_NvicError_ExecutesAllStepsAndReturnsError( void )
 /**
  * \brief   Tim_Deinit() rejects invalid arguments.
  *
- * \details Calls the function with NULL and with peripheral out of range.
+ * \details Calls the function with TIM_NULL_PTR and with peripheral out of range.
  *
  * \par Expected results
  * - TIM_REQUEST_ERROR in both cases, no RCC / NVIC call (strict mocks).
@@ -1804,7 +1804,7 @@ void Ut_Tim_Deinit_InvalidArgs_ReturnsErrorWithoutAccess( void )
 {
     tim_PeriphConfig_t config = Ut_Tim_Get_Config( TIM_PERIPH_CNT );
 
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Deinit( NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Deinit( TIM_NULL_PTR ) );
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Deinit( &config ) );
 }
 
@@ -1940,7 +1940,7 @@ void Ut_Tim_Set_IrqInactive_DisablesInterrupt( void )
 /**
  * \brief   Interrupt state functions reject invalid arguments.
  *
- * \details Calls state getter with NULL pointer and with trigger interrupt of TIM6,
+ * \details Calls state getter with TIM_NULL_PTR pointer and with trigger interrupt of TIM6,
  *          disables interrupt out of range.
  *
  * \par Expected results
@@ -1950,7 +1950,7 @@ void Ut_Tim_Get_IrqState_InvalidArgs_ReturnsError( void )
 {
     tim_FunctionState_t irqState = TIM_FUNCTION_INACTIVE;
 
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_IrqState( TIM_PERIPH_3, TIM_IRQ_UPDATE, NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_IrqState( TIM_PERIPH_3, TIM_IRQ_UPDATE, TIM_NULL_PTR ) );
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_IrqState( TIM_PERIPH_6, TIM_IRQ_TRIGGER, &irqState ) );
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_IrqInactive( TIM_PERIPH_3, TIM_IRQ_CNT ) );
 }
@@ -1998,25 +1998,25 @@ void Ut_Tim_Set_IrqPriority_NvicError_StopsAndReturnsError( void )
  * \brief   Interrupt priority is read from update line.
  *
  * \details NVIC mock returns priority 5 of TIM1_UP line, then the getter is called
- *          with NULL pointer.
+ *          with TIM_NULL_PTR pointer.
  *
  * \par Expected results
  * - TIM_REQUEST_OK, priority 5.
- * - NULL pointer: TIM_REQUEST_ERROR.
+ * - TIM_NULL_PTR pointer: TIM_REQUEST_ERROR.
  */
 void Ut_Tim_Get_IrqPriority_ReadsUpdateLinePriority( void )
 {
     static nvic_IrqPrio_t nvicPrio = UT_TIM_PRIO;
     tim_IrqPrio_t         irqPrio  = 0u;
 
-    Nvic_Get_PeriphIrq_Prio_ExpectAndReturn( NVIC_PERIPH_IRQ_TIM1_UP_TIM16, NULL, NVIC_REQUEST_OK );
+    Nvic_Get_PeriphIrq_Prio_ExpectAndReturn( NVIC_PERIPH_IRQ_TIM1_UP_TIM16, TIM_NULL_PTR, NVIC_REQUEST_OK );
     Nvic_Get_PeriphIrq_Prio_IgnoreArg_irqPrio();
     Nvic_Get_PeriphIrq_Prio_ReturnThruPtr_irqPrio( &nvicPrio );
 
     TEST_ASSERT_EQUAL( TIM_REQUEST_OK, Tim_Get_IrqPriority( TIM_PERIPH_1, &irqPrio ) );
     TEST_ASSERT_EQUAL_UINT32( UT_TIM_PRIO, irqPrio );
 
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_IrqPriority( TIM_PERIPH_1, NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_IrqPriority( TIM_PERIPH_1, TIM_NULL_PTR ) );
 }
 
 
@@ -2024,11 +2024,11 @@ void Ut_Tim_Get_IrqPriority_ReadsUpdateLinePriority( void )
  * \brief   Tim_Get_Flag() reads status flag.
  *
  * \details SR = UIF. Reads update and CC1 flag of TIM3, then calls the function with
- *          NULL pointer and CC1 flag of TIM6.
+ *          TIM_NULL_PTR pointer and CC1 flag of TIM6.
  *
  * \par Expected results
  * - Update flag active, CC1 flag inactive.
- * - NULL pointer, flag not available: TIM_REQUEST_ERROR.
+ * - TIM_NULL_PTR pointer, flag not available: TIM_REQUEST_ERROR.
  */
 void Ut_Tim_Get_Flag_ReadsStatusFlag( void )
 {
@@ -2042,7 +2042,7 @@ void Ut_Tim_Get_Flag_ReadsStatusFlag( void )
     TEST_ASSERT_EQUAL( TIM_REQUEST_OK, Tim_Get_Flag( TIM_PERIPH_3, TIM_IRQ_CAPTURE_COMPARE_CH1, &flagState ) );
     TEST_ASSERT_EQUAL( TIM_FLAG_INACTIVE, flagState );
 
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_Flag( TIM_PERIPH_3, TIM_IRQ_UPDATE, NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_Flag( TIM_PERIPH_3, TIM_IRQ_UPDATE, TIM_NULL_PTR ) );
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_Flag( TIM_PERIPH_6, TIM_IRQ_CAPTURE_COMPARE_CH1, &flagState ) );
 }
 
@@ -2631,11 +2631,11 @@ void Ut_Tim_Set_ChannelMode_InvalidArgs_ReturnsErrorWithoutWrite( void )
 /**
  * \brief   Channel mapped on input is reported as input capture.
  *
- * \details CCMR1.CC1S = TI1, reads channel 1 mode, then calls the getter with NULL.
+ * \details CCMR1.CC1S = TI1, reads channel 1 mode, then calls the getter with TIM_NULL_PTR.
  *
  * \par Expected results
  * - Mode input capture.
- * - NULL pointer: TIM_REQUEST_ERROR.
+ * - TIM_NULL_PTR pointer: TIM_REQUEST_ERROR.
  */
 void Ut_Tim_Get_ChannelMode_InputChannel_ReturnsInputCapture( void )
 {
@@ -2646,7 +2646,7 @@ void Ut_Tim_Get_ChannelMode_InputChannel_ReturnsInputCapture( void )
     TEST_ASSERT_EQUAL( TIM_REQUEST_OK, Tim_Get_ChannelMode( TIM_PERIPH_3, TIM_CHANNEL_1, &channelMode ) );
     TEST_ASSERT_EQUAL( TIM_CHANNEL_MODE_INPUT_CAPTURE, channelMode );
 
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_ChannelMode( TIM_PERIPH_3, TIM_CHANNEL_1, NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_ChannelMode( TIM_PERIPH_3, TIM_CHANNEL_1, TIM_NULL_PTR ) );
 }
 
 /* ======================= COMPARE VALUE, DUTY CYCLE ======================== */
@@ -2691,7 +2691,7 @@ void Ut_Tim_Set_CompareValue_32BitTimer_AcceptsFullRange( void )
  * \brief   Compare value functions reject invalid arguments.
  *
  * \details Sets TIM3 (16-bit) compare value 0x10000, compare value of channel 5 and
- *          channel out of range, reads with NULL pointer and from TIM6.
+ *          channel out of range, reads with TIM_NULL_PTR pointer and from TIM6.
  *
  * \par Expected results
  * - TIM_REQUEST_ERROR in all cases, CCR1 stays 0.
@@ -2703,7 +2703,7 @@ void Ut_Tim_Set_CompareValue_InvalidArgs_ReturnsErrorWithoutWrite( void )
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_CompareValue( TIM_PERIPH_3, TIM_CHANNEL_1, UT_TIM_16BIT_MAX + 1u ) );
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_CompareValue( TIM_PERIPH_3, TIM_CHANNEL_5, 1u ) );
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_CompareValue( TIM_PERIPH_3, TIM_CHANNEL_CNT, 1u ) );
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_CompareValue( TIM_PERIPH_3, TIM_CHANNEL_1, NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_CompareValue( TIM_PERIPH_3, TIM_CHANNEL_1, TIM_NULL_PTR ) );
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_CompareValue( TIM_PERIPH_6, TIM_CHANNEL_1, &compareValue ) );
 
     TEST_ASSERT_EQUAL_HEX32( 0u, TIM3->CCR1 );
@@ -2908,11 +2908,11 @@ void Ut_Tim_Set_OutputPolarity_OutputNotAvailable_ReturnsErrorWithoutWrite( void
  * \brief   Output is enabled and disabled by CCxE bit.
  *
  * \details Activates TIM3 output 2, reads its state, deactivates it, then activates
- *          output 2N and reads state with NULL pointer.
+ *          output 2N and reads state with TIM_NULL_PTR pointer.
  *
  * \par Expected results
  * - CCER = CC2E, state active; CCER = 0 after deactivation.
- * - Output 2N, NULL pointer: TIM_REQUEST_ERROR.
+ * - Output 2N, TIM_NULL_PTR pointer: TIM_REQUEST_ERROR.
  */
 void Ut_Tim_Set_Output_TogglesChannelEnable( void )
 {
@@ -2928,7 +2928,7 @@ void Ut_Tim_Set_Output_TogglesChannelEnable( void )
     TEST_ASSERT_EQUAL_HEX32( 0u, TIM3->CCER );
 
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_OutputActive( TIM_PERIPH_3, TIM_OUTPUT_2_N ) );
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_OutputState( TIM_PERIPH_3, TIM_OUTPUT_2, NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_OutputState( TIM_PERIPH_3, TIM_OUTPUT_2, TIM_NULL_PTR ) );
 }
 
 
@@ -3028,9 +3028,9 @@ void Ut_Tim_Set_Mode_Pwm_WithoutComplPin_KeepsComplOutputDisabled( void )
 
 
 /**
- * \brief   Tim_Set_Mode_Pwm() rejects non PWM mode and NULL configuration.
+ * \brief   Tim_Set_Mode_Pwm() rejects non PWM mode and TIM_NULL_PTR configuration.
  *
- * \details Calls the function with toggle mode and with NULL.
+ * \details Calls the function with toggle mode and with TIM_NULL_PTR.
  *
  * \par Expected results
  * - TIM_REQUEST_ERROR in both cases, CCMR1, CCER and EGR stay 0.
@@ -3040,7 +3040,7 @@ void Ut_Tim_Set_Mode_Pwm_NonPwmMode_ReturnsErrorWithoutWrite( void )
     tim_ChannelConfig_t channelConfig = Ut_Tim_Get_ChannelConfig( TIM_CHANNEL_1, TIM_CHANNEL_MODE_OUTPUT_COMPARE_TOGGLE );
 
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_Mode_Pwm( TIM_PERIPH_3, &channelConfig ) );
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_Mode_Pwm( TIM_PERIPH_3, NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_Mode_Pwm( TIM_PERIPH_3, TIM_NULL_PTR ) );
 
     TEST_ASSERT_EQUAL_HEX32( 0u, TIM3->CCMR1 );
     TEST_ASSERT_EQUAL_HEX32( 0u, TIM3->CCER );
@@ -3116,7 +3116,7 @@ void Ut_Tim_Set_Mode_ForcedOutput_WritesForcedMode( void )
  * \brief   Tim_InitChannel() rejects invalid arguments.
  *
  * \details Initializes TIM3 channel 5 (only 4 channels), channel with mode out of
- *          range, NULL configuration and channel of peripheral out of range.
+ *          range, TIM_NULL_PTR configuration and channel of peripheral out of range.
  *
  * \par Expected results
  * - TIM_REQUEST_ERROR in all cases, CCMR1 and CCER stay 0.
@@ -3131,7 +3131,7 @@ void Ut_Tim_InitChannel_InvalidArgs_ReturnsErrorWithoutWrite( void )
     channelConfig = Ut_Tim_Get_ChannelConfig( TIM_CHANNEL_1, TIM_CHANNEL_MODE_CNT );
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_InitChannel( TIM_PERIPH_3, &channelConfig ) );
 
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_InitChannel( TIM_PERIPH_3, NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_InitChannel( TIM_PERIPH_3, TIM_NULL_PTR ) );
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_InitChannel( TIM_PERIPH_CNT, &channelConfig ) );
 
     TEST_ASSERT_EQUAL_HEX32( 0u, TIM3->CCMR1 );
@@ -3229,11 +3229,11 @@ void Ut_Tim_InitChannel_InputCapture_ConfiguresInputStage( void )
  * \brief   Tim_Get_CaptureValue() reads CCR.
  *
  * \details CCR2 = 0x4321, reads TIM3 channel 2 capture value, then TIM1 channel 5 and
- *          NULL pointer.
+ *          TIM_NULL_PTR pointer.
  *
  * \par Expected results
  * - TIM_REQUEST_OK, capture value 0x4321.
- * - Channel 5, NULL pointer: TIM_REQUEST_ERROR.
+ * - Channel 5, TIM_NULL_PTR pointer: TIM_REQUEST_ERROR.
  */
 void Ut_Tim_Get_CaptureValue_ReadsCcr( void )
 {
@@ -3245,7 +3245,7 @@ void Ut_Tim_Get_CaptureValue_ReadsCcr( void )
     TEST_ASSERT_EQUAL_HEX32( 0x4321u, captureValue );
 
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_CaptureValue( TIM_PERIPH_1, TIM_CHANNEL_5, &captureValue ) );
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_CaptureValue( TIM_PERIPH_3, TIM_CHANNEL_2, NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_CaptureValue( TIM_PERIPH_3, TIM_CHANNEL_2, TIM_NULL_PTR ) );
 }
 
 
@@ -3385,7 +3385,7 @@ void Ut_Tim_Get_InputPwm_CalculatesFrequencyAndDutyCycle( void )
 /**
  * \brief   PWM input without captured period reports error.
  *
- * \details Counter 1 MHz, CCR1 = 0. Reads PWM input, then calls the function with NULL
+ * \details Counter 1 MHz, CCR1 = 0. Reads PWM input, then calls the function with TIM_NULL_PTR
  *          frequency pointer.
  *
  * \par Expected results
@@ -3400,7 +3400,7 @@ void Ut_Tim_Get_InputPwm_NoPeriodCaptured_ReturnsError( void )
     Ut_Tim_Expect_PeriphClk( RCC_PERIPH_TIM3, UT_TIM_CLK_HZ );
 
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_InputPwm( TIM_PERIPH_3, TIM_CHANNEL_1, &frequency, &dutyCycle ) );
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_InputPwm( TIM_PERIPH_3, TIM_CHANNEL_1, NULL, &dutyCycle ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_InputPwm( TIM_PERIPH_3, TIM_CHANNEL_1, TIM_NULL_PTR, &dutyCycle ) );
 }
 
 
@@ -3439,7 +3439,7 @@ void Ut_Tim_Set_InputSource_WritesTisel( void )
  *
  * \details Sets the source of TIM1 channel 1 for TIM2, the source of TIM2 channel 1 for channel 2, a
  *          selection code out of the TISEL field, a channel without input stage, a timer without channels and
- *          reads the source with NULL pointer.
+ *          reads the source with TIM_NULL_PTR pointer.
  *
  * \par Expected results
  * - All calls: TIM_REQUEST_ERROR, TISEL of TIM2 stays 0.
@@ -3451,7 +3451,7 @@ void Ut_Tim_Set_InputSource_InvalidArgs_ReturnsErrorWithoutWrite( void )
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_InputSource( TIM_PERIPH_2, TIM_CHANNEL_1, (tim_InputSource_t)TIM_INPUT_SOURCE_BIT_MASK_ENCODE( TIM_PERIPH_2, TIM_CHANNEL_1, 16u ) ) );
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_InputSource( TIM_PERIPH_1, TIM_CHANNEL_5, TIM_INPUT_SOURCE_TIM1_CH1_PIN ) );
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_InputSource( TIM_PERIPH_6, TIM_CHANNEL_1, (tim_InputSource_t)TIM_INPUT_SOURCE_BIT_MASK_ENCODE( TIM_PERIPH_6, TIM_CHANNEL_1, 0u ) ) );
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_InputSource( TIM_PERIPH_2, TIM_CHANNEL_1, NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_InputSource( TIM_PERIPH_2, TIM_CHANNEL_1, TIM_NULL_PTR ) );
 
     TEST_ASSERT_EQUAL_HEX32( 0u, TIM2->TISEL );
 }
@@ -3529,7 +3529,7 @@ void Ut_Tim_Set_Mode_Encoder_ConfiguresInputsAndEncoderMode( void )
  * \brief   Encoder mode rejects invalid configurations and running timer.
  *
  * \details Configures encoder with both edges polarity, period 0x10000, mode out of
- *          range, on TIM6, with NULL configuration and on running TIM3.
+ *          range, on TIM6, with TIM_NULL_PTR configuration and on running TIM3.
  *
  * \par Expected results
  * - TIM_REQUEST_ERROR in all cases, SMCR, CCMR1 and ARR stay 0.
@@ -3557,7 +3557,7 @@ void Ut_Tim_Set_Mode_Encoder_InvalidConfig_ReturnsErrorWithoutWrite( void )
 
     encoderConfig.EncoderMode = TIM_ENCODER_MODE_X2_TI1;
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_Mode_Encoder( TIM_PERIPH_6, &encoderConfig ) );
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_Mode_Encoder( TIM_PERIPH_3, NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_Mode_Encoder( TIM_PERIPH_3, TIM_NULL_PTR ) );
 
     TIM3->CR1 = TIM_CR1_CEN;
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_Mode_Encoder( TIM_PERIPH_3, &encoderConfig ) );
@@ -3571,11 +3571,11 @@ void Ut_Tim_Set_Mode_Encoder_InvalidConfig_ReturnsErrorWithoutWrite( void )
 /**
  * \brief   Encoder position is read from the counter.
  *
- * \details CNT = 123, reads TIM3 encoder position, then position of TIM6 and with NULL.
+ * \details CNT = 123, reads TIM3 encoder position, then position of TIM6 and with TIM_NULL_PTR.
  *
  * \par Expected results
  * - TIM_REQUEST_OK, position 123.
- * - TIM6, NULL pointer: TIM_REQUEST_ERROR.
+ * - TIM6, TIM_NULL_PTR pointer: TIM_REQUEST_ERROR.
  */
 void Ut_Tim_Get_EncoderPosition_ReadsCounter( void )
 {
@@ -3587,7 +3587,7 @@ void Ut_Tim_Get_EncoderPosition_ReadsCounter( void )
     TEST_ASSERT_EQUAL_UINT32( 123u, position );
 
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_EncoderPosition( TIM_PERIPH_6, &position ) );
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_EncoderPosition( TIM_PERIPH_3, NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_EncoderPosition( TIM_PERIPH_3, TIM_NULL_PTR ) );
 }
 
 
@@ -3649,7 +3649,7 @@ void Ut_Tim_Set_EncoderIndex_Blanking_ReturnsErrorWithoutWrite( void )
 /**
  * \brief   Encoder index rejects invalid arguments.
  *
- * \details Sets index with direction out of range, index of TIM6 and NULL
+ * \details Sets index with direction out of range, index of TIM6 and TIM_NULL_PTR
  *          configuration.
  *
  * \par Expected results
@@ -3670,7 +3670,7 @@ void Ut_Tim_Set_EncoderIndex_InvalidArgs_ReturnsErrorWithoutWrite( void )
 
     indexConfig.Direction = TIM_INDEX_DIR_UP_DOWN;
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_EncoderIndex( TIM_PERIPH_6, &indexConfig ) );
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_EncoderIndex( TIM_PERIPH_3, NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_EncoderIndex( TIM_PERIPH_3, TIM_NULL_PTR ) );
 
     TEST_ASSERT_EQUAL_HEX32( 0u, TIM3->ECR );
 }
@@ -3711,7 +3711,7 @@ void Ut_Tim_Set_Mode_HalSensor_ConfiguresHallInterface( void )
 /**
  * \brief   Hall sensor mode rejects invalid arguments.
  *
- * \details Configures hall sensor with invalid polarity, on TIM6 and with NULL.
+ * \details Configures hall sensor with invalid polarity, on TIM6 and with TIM_NULL_PTR.
  *
  * \par Expected results
  * - TIM_REQUEST_ERROR in all cases, CR2 and SMCR stay 0.
@@ -3730,7 +3730,7 @@ void Ut_Tim_Set_Mode_HalSensor_InvalidArgs_ReturnsErrorWithoutWrite( void )
 
     hallConfig.InputPolarity = TIM_INPUT_POLARITY_NORMAL;
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_Mode_HalSensor( TIM_PERIPH_6, &hallConfig ) );
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_Mode_HalSensor( TIM_PERIPH_3, NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_Mode_HalSensor( TIM_PERIPH_3, TIM_NULL_PTR ) );
 
     TEST_ASSERT_EQUAL_HEX32( 0u, TIM3->CR2 );
     TEST_ASSERT_EQUAL_HEX32( 0u, TIM3->SMCR );
@@ -4022,7 +4022,7 @@ void Ut_Tim_Set_Break2Config_WritesBreak2Fields( void )
  * \brief   Break configuration rejects invalid arguments.
  *
  * \details Configures break with filter out of range, mode out of range, break and
- *          break 2 of TIM3 and NULL configuration.
+ *          break 2 of TIM3 and TIM_NULL_PTR configuration.
  *
  * \par Expected results
  * - TIM_REQUEST_ERROR in all cases, BDTR of TIM1 and TIM3 stays 0.
@@ -4046,7 +4046,7 @@ void Ut_Tim_Set_BreakConfig_InvalidArgs_ReturnsErrorWithoutWrite( void )
     breakConfig.BreakMode = TIM_BREAK_MODE_INPUT;
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_BreakConfig( TIM_PERIPH_3, &breakConfig ) );
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_Break2Config( TIM_PERIPH_3, &breakConfig ) );
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_BreakConfig( TIM_PERIPH_1, NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Set_BreakConfig( TIM_PERIPH_1, TIM_NULL_PTR ) );
 
     TEST_ASSERT_EQUAL_HEX32( 0u, TIM1->BDTR );
     TEST_ASSERT_EQUAL_HEX32( 0u, TIM3->BDTR );
@@ -4268,7 +4268,7 @@ void Ut_Tim_Set_DmaBurst_InvalidArgs_ReturnsErrorWithoutWrite( void )
  * \brief   DMA register address is returned.
  *
  * \details Reads address of TIM3 CCR2 and TIM6 ARR, then of TIM6 CCR1 and DMAR,
- *          register out of range and with NULL pointer.
+ *          register out of range and with TIM_NULL_PTR pointer.
  *
  * \par Expected results
  * - Addresses of TIM3->CCR2 and TIM6->ARR.
@@ -4287,7 +4287,7 @@ void Ut_Tim_Get_DmaRegAddr_ReturnsRegisterAddress( void )
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_DmaRegAddr( TIM_PERIPH_6, TIM_DMA_REG_CCR1, &regAddr ) );
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_DmaRegAddr( TIM_PERIPH_6, TIM_DMA_REG_DMAR, &regAddr ) );
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_DmaRegAddr( TIM_PERIPH_3, TIM_DMA_REG_CNT, &regAddr ) );
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_DmaRegAddr( TIM_PERIPH_3, TIM_DMA_REG_ARR, NULL ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_DmaRegAddr( TIM_PERIPH_3, TIM_DMA_REG_ARR, TIM_NULL_PTR ) );
 }
 
 
@@ -4459,7 +4459,7 @@ void Ut_Tim_Get_CounterWithOverflow_SplitsUifCopy( void )
 /**
  * \brief   Counter with overflow requires UIF remapping.
  *
- * \details UIF remap inactive, reads counter with overflow, then with NULL pointer.
+ * \details UIF remap inactive, reads counter with overflow, then with TIM_NULL_PTR pointer.
  *
  * \par Expected results
  * - TIM_REQUEST_ERROR in both cases.
@@ -4470,7 +4470,7 @@ void Ut_Tim_Get_CounterWithOverflow_RemapInactive_ReturnsError( void )
     tim_FlagState_t overflowFlag = TIM_FLAG_INACTIVE;
 
     TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_CounterWithOverflow( TIM_PERIPH_3, &counterValue, &overflowFlag ) );
-    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_CounterWithOverflow( TIM_PERIPH_3, NULL, &overflowFlag ) );
+    TEST_ASSERT_EQUAL( TIM_REQUEST_ERROR, Tim_Get_CounterWithOverflow( TIM_PERIPH_3, TIM_NULL_PTR, &overflowFlag ) );
 }
 
 /* ============================ GPIO CONFIGURATION ========================== */
@@ -4747,7 +4747,7 @@ static void Ut_Tim_Expect_PeriphClk( rcc_PeriphId_t rccId, rcc_FreqHz_t periphCl
     /* Value is copied by mock during the call - it has to stay valid until then */
     utTim_PeriphClk[ utTim_PeriphClkIdx ] = periphClk;
 
-    Rcc_Get_PeriphClk_ExpectAndReturn( rccId, NULL, RCC_REQUEST_OK );
+    Rcc_Get_PeriphClk_ExpectAndReturn( rccId, TIM_NULL_PTR, RCC_REQUEST_OK );
     Rcc_Get_PeriphClk_IgnoreArg_periphClk();
     Rcc_Get_PeriphClk_ReturnThruPtr_periphClk( &utTim_PeriphClk[ utTim_PeriphClkIdx ] );
 
@@ -4764,7 +4764,7 @@ static void Ut_Tim_Expect_ClockActivation( rcc_PeriphId_t rccId )
 {
     static rcc_FunctionState_t clockState = RCC_FUNCTION_INACTIVE;
 
-    Rcc_Get_PeriphState_ExpectAndReturn( rccId, NULL, RCC_REQUEST_OK );
+    Rcc_Get_PeriphState_ExpectAndReturn( rccId, TIM_NULL_PTR, RCC_REQUEST_OK );
     Rcc_Get_PeriphState_IgnoreArg_funcState();
     Rcc_Get_PeriphState_ReturnThruPtr_funcState( &clockState );
     Rcc_Set_PeriphActive_ExpectAndReturn( rccId, RCC_REQUEST_OK );
@@ -4842,20 +4842,20 @@ static void Ut_Tim_Reset_Callbacks( void )
     {
         const tim_PeriphId_t timId = (tim_PeriphId_t)periphId;
 
-        TEST_ASSERT_EQUAL( TIM_REQUEST_OK, Tim_Set_UpdateCallback( timId, NULL ) );
-        TEST_ASSERT_EQUAL( TIM_REQUEST_OK, Tim_Set_TriggerCallback( timId, NULL ) );
-        TEST_ASSERT_EQUAL( TIM_REQUEST_OK, Tim_Set_CommutationCallback( timId, NULL ) );
-        TEST_ASSERT_EQUAL( TIM_REQUEST_OK, Tim_Set_BreakCallback( timId, NULL ) );
-        TEST_ASSERT_EQUAL( TIM_REQUEST_OK, Tim_Set_Break2Callback( timId, NULL ) );
-        TEST_ASSERT_EQUAL( TIM_REQUEST_OK, Tim_Set_SystemBreakCallback( timId, NULL ) );
-        TEST_ASSERT_EQUAL( TIM_REQUEST_OK, Tim_Set_DirectionCallback( timId, NULL ) );
-        TEST_ASSERT_EQUAL( TIM_REQUEST_OK, Tim_Set_IndexCallback( timId, NULL ) );
-        TEST_ASSERT_EQUAL( TIM_REQUEST_OK, Tim_Set_ErrorCallback( timId, NULL ) );
+        TEST_ASSERT_EQUAL( TIM_REQUEST_OK, Tim_Set_UpdateCallback( timId, TIM_NULL_PTR ) );
+        TEST_ASSERT_EQUAL( TIM_REQUEST_OK, Tim_Set_TriggerCallback( timId, TIM_NULL_PTR ) );
+        TEST_ASSERT_EQUAL( TIM_REQUEST_OK, Tim_Set_CommutationCallback( timId, TIM_NULL_PTR ) );
+        TEST_ASSERT_EQUAL( TIM_REQUEST_OK, Tim_Set_BreakCallback( timId, TIM_NULL_PTR ) );
+        TEST_ASSERT_EQUAL( TIM_REQUEST_OK, Tim_Set_Break2Callback( timId, TIM_NULL_PTR ) );
+        TEST_ASSERT_EQUAL( TIM_REQUEST_OK, Tim_Set_SystemBreakCallback( timId, TIM_NULL_PTR ) );
+        TEST_ASSERT_EQUAL( TIM_REQUEST_OK, Tim_Set_DirectionCallback( timId, TIM_NULL_PTR ) );
+        TEST_ASSERT_EQUAL( TIM_REQUEST_OK, Tim_Set_IndexCallback( timId, TIM_NULL_PTR ) );
+        TEST_ASSERT_EQUAL( TIM_REQUEST_OK, Tim_Set_ErrorCallback( timId, TIM_NULL_PTR ) );
 
         for( uint32_t channelId = 0u; UT_TIM_CC_CALLBACK_CNT > channelId; channelId++ )
         {
             /* Fails for channels not available on the timer - no callback can be registered there */
-            (void)Tim_Set_CaptureCompareCallback( timId, (tim_ChannelId_t)channelId, NULL );
+            (void)Tim_Set_CaptureCompareCallback( timId, (tim_ChannelId_t)channelId, TIM_NULL_PTR );
         }
     }
 }
