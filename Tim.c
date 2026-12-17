@@ -31,11 +31,11 @@
 /* ============================== TYPEDEFS ================================== */
 
 /** \brief LL compare register write function type */
-typedef void ( tim_LlSetCompare_t )( TIM_TypeDef *TIMx, uint32_t CompareValue );
+typedef void ( tim_LlSetCompare_t )( TIM_TypeDef *timReg, uint32_t compareValue );
 
 
 /** \brief LL compare register read function type */
-typedef uint32_t ( tim_LlGetCompare_t )( const TIM_TypeDef *TIMx );
+typedef uint32_t ( tim_LlGetCompare_t )( const TIM_TypeDef *timReg );
 
 
 /** \brief Timer channel register identification */
@@ -141,11 +141,11 @@ typedef enum
 
 
 /** \brief LL action function type (event generation, interrupt enable, flag clear) */
-typedef void ( tim_LlAction_t )( TIM_TypeDef *TIMx );
+typedef void ( tim_LlAction_t )( TIM_TypeDef *timReg );
 
 
 /** \brief LL state function type (interrupt enable state, flag state) */
-typedef uint32_t ( tim_LlState_t )( const TIM_TypeDef *TIMx );
+typedef uint32_t ( tim_LlState_t )( const TIM_TypeDef *timReg );
 
 
 /** \brief Software generated event configuration */
@@ -154,7 +154,7 @@ typedef struct
     tim_EventId_t          EventId;       /**< Event identification                          */
     tim_FeatureAvail_t     Availability;  /**< Availability condition of the event           */
     tim_ChannelId_t        ChannelId;     /**< Channel (\ref TIM_FEATURE_AVAIL_CHANNEL only)   */
-    tim_LlAction_t        *GenerateEvent; /**< LL event generation function (NULL if not available) */
+    tim_LlAction_t        *GenerateEvent; /**< LL event generation function (TIM_NULL_PTR if not available) */
 }   tim_EventConfig_t;
 
 
@@ -873,7 +873,7 @@ static const tim_CcOvrConfig_t          tim_CcOvrLut[ TIM_CC_IRQ_CHANNEL_CNT ] =
 };
 
 
-/** User interrupt callbacks of timer peripherals (NULL = not registered) */
+/** User interrupt callbacks of timer peripherals (TIM_NULL_PTR = not registered) */
 static tim_IsrCallback_t                tim_UserCallbacks[ TIM_PERIPH_CNT ];
 
 
@@ -905,7 +905,7 @@ tim_ModuleVersion_t Tim_Get_ModuleVersion( void )
  * This function shall call every necessary sub-module initialization function 
  * and set up all the necessary resources for the module to work.
  *
- * \param timConfig [in]: Pointer to structure containing timer peripheral configuration. Must not be NULL.
+ * \param timConfig [in]: Pointer to structure containing timer peripheral configuration. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -1007,7 +1007,7 @@ tim_RequestState_t Tim_Init( tim_PeriphConfig_t * const timConfig )
  * \note  GPIO pins of the timer are not de-initialized (they may be shared
  *        with other functions of the application).
  *
- * \param timConfig [in]: Timer peripheral configuration (PeriphId used). Must not be NULL.
+ * \param timConfig [in]: Timer peripheral configuration (PeriphId used). Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR (all steps are
@@ -1274,7 +1274,7 @@ tim_RequestState_t Tim_Pause( tim_PeriphId_t periphId )
  * \param periphId [in] : Timer peripheral identification, value from \ref tim_PeriphId_t.
  * \param reqFreq  [in] : Required timer counter frequency in Hz (1 Hz - timer kernel clock,
  *                        divider max. \ref TIM_PRESCALER_MAX + 1).
- * \param trueFreq [out]: Pointer to store real timer counter frequency in Hz. Must not be NULL.
+ * \param trueFreq [out]: Pointer to store real timer counter frequency in Hz. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -1449,7 +1449,7 @@ tim_RequestState_t Tim_Set_Counter( tim_PeriphId_t periphId, tim_Counter_t count
  * \brief Returns actual timer counter value.
  *
  * \param periphId      [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
- * \param counterValue [out]: Pointer to store counter value. Must not be NULL.
+ * \param counterValue [out]: Pointer to store counter value. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -1526,7 +1526,7 @@ tim_RequestState_t Tim_Set_Period( tim_PeriphId_t periphId, tim_Counter_t autore
  * \brief Returns timer period (auto-reload register value).
  *
  * \param periphId         [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
- * \param autoreloadValue [out]: Pointer to store auto-reload value. Must not be NULL.
+ * \param autoreloadValue [out]: Pointer to store auto-reload value. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -1562,7 +1562,7 @@ tim_RequestState_t Tim_Get_Period( tim_PeriphId_t periphId, tim_Counter_t * cons
  *
  * \param periphId  [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
  * \param reqFreq   [in]: Required refresh frequency in Hz (timer frequency / (resolution + 1) - timer frequency).
- * \param trueFreq [out]: Pointer to store real refresh frequency in Hz. Must not be NULL.
+ * \param trueFreq [out]: Pointer to store real refresh frequency in Hz. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -1627,7 +1627,7 @@ tim_RequestState_t Tim_Set_RefreshFreq( tim_PeriphId_t periphId, tim_FreqHz_t re
  * \note  The returned value is only reliable if timer is clocked by internal clock.
  *
  * \param periphId     [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
- * \param refreshFreq [out]: Pointer to store refresh frequency in Hz. Must not be NULL.
+ * \param refreshFreq [out]: Pointer to store refresh frequency in Hz. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -1704,7 +1704,7 @@ tim_RequestState_t Tim_Set_CounterDirection( tim_PeriphId_t periphId, tim_Counte
  *        be changed by hardware in encoder mode).
  *
  * \param periphId    [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
- * \param counterDir [out]: Pointer to store counter direction. Must not be NULL.
+ * \param counterDir [out]: Pointer to store counter direction. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -1807,7 +1807,7 @@ tim_RequestState_t Tim_Set_RepetitionCounter( tim_PeriphId_t periphId, tim_RepCn
  *
  * \param periphId       [in]: Timer peripheral identification, value from \ref tim_PeriphId_t
  *                             (timer with repetition counter).
- * \param repetitionCnt [out]: Pointer to store repetition counter value. Must not be NULL.
+ * \param repetitionCnt [out]: Pointer to store repetition counter value. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -1882,7 +1882,7 @@ tim_RequestState_t Tim_Set_UpdateEventInactive( tim_PeriphId_t periphId )
  * \brief Returns update event (UEV) generation state.
  *
  * \param periphId    [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
- * \param eventState [out]: Pointer to store update event generation state. Must not be NULL.
+ * \param eventState [out]: Pointer to store update event generation state. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -1959,7 +1959,7 @@ tim_RequestState_t Tim_Set_UpdateSource( tim_PeriphId_t periphId, tim_UpdateSour
  * \brief Returns update event (UEV) request source.
  *
  * \param periphId      [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
- * \param updateSource [out]: Pointer to store update event source. Must not be NULL.
+ * \param updateSource [out]: Pointer to store update event source. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -2175,7 +2175,7 @@ tim_RequestState_t Tim_Set_IrqInactive( tim_PeriphId_t periphId, tim_IrqId_t irq
  *
  * \param periphId  [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
  * \param irqId     [in]: Interrupt request identification, value from \ref tim_IrqId_t.
- * \param irqState [out]: Pointer to store interrupt activation state. Must not be NULL.
+ * \param irqState [out]: Pointer to store interrupt activation state. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -2260,7 +2260,7 @@ tim_RequestState_t Tim_Set_IrqPriority( tim_PeriphId_t periphId, tim_IrqPrio_t i
  *        configured to the same priority by \ref Tim_Set_IrqPriority).
  *
  * \param periphId [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
- * \param irqPrio [out]: Pointer to store interrupt priority. Must not be NULL.
+ * \param irqPrio [out]: Pointer to store interrupt priority. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -2308,7 +2308,7 @@ tim_RequestState_t Tim_Get_IrqPriority( tim_PeriphId_t periphId, tim_IrqPrio_t *
  *
  * \param periphId   [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
  * \param flagId     [in]: Status flag identification, value from \ref tim_IrqId_t.
- * \param flagState [out]: Pointer to store flag state. Must not be NULL.
+ * \param flagState [out]: Pointer to store flag state. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -2374,7 +2374,7 @@ tim_RequestState_t Tim_Clear_Flag( tim_PeriphId_t periphId, tim_IrqId_t flagId )
  * \brief Registers user callback of update interrupt.
  *
  * \param periphId [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
- * \param callback [in]: User callback, NULL de-registers the callback.
+ * \param callback [in]: User callback, TIM_NULL_PTR de-registers the callback.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -2404,7 +2404,7 @@ tim_RequestState_t Tim_Set_UpdateCallback( tim_PeriphId_t periphId, tim_UpdateIs
  * \param periphId  [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
  * \param channelId [in]: Timer channel identification, value from \ref tim_ChannelId_t
  *                        (channels 1 - 4 available on the timer).
- * \param callback  [in]: User callback, NULL de-registers the callback.
+ * \param callback  [in]: User callback, TIM_NULL_PTR de-registers the callback.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -2434,7 +2434,7 @@ tim_RequestState_t Tim_Set_CaptureCompareCallback( tim_PeriphId_t periphId, tim_
  * \brief Registers user callback of trigger interrupt.
  *
  * \param periphId [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
- * \param callback [in]: User callback, NULL de-registers the callback.
+ * \param callback [in]: User callback, TIM_NULL_PTR de-registers the callback.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -2462,7 +2462,7 @@ tim_RequestState_t Tim_Set_TriggerCallback( tim_PeriphId_t periphId, tim_Trigger
  * \brief Registers user callback of commutation interrupt.
  *
  * \param periphId [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
- * \param callback [in]: User callback, NULL de-registers the callback.
+ * \param callback [in]: User callback, TIM_NULL_PTR de-registers the callback.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -2490,7 +2490,7 @@ tim_RequestState_t Tim_Set_CommutationCallback( tim_PeriphId_t periphId, tim_Com
  * \brief Registers user callback of break interrupt.
  *
  * \param periphId [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
- * \param callback [in]: User callback, NULL de-registers the callback.
+ * \param callback [in]: User callback, TIM_NULL_PTR de-registers the callback.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -2685,7 +2685,7 @@ tim_RequestState_t Tim_Set_MasterTrigger( tim_PeriphId_t periphId, tim_MasterTri
  *
  * \param periphId       [in]: Timer peripheral identification, value from \ref tim_PeriphId_t
  *                             (timer with master mode).
- * \param masterTrigger [out]: Pointer to store trigger output selection. Must not be NULL.
+ * \param masterTrigger [out]: Pointer to store trigger output selection. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -2820,7 +2820,7 @@ tim_RequestState_t Tim_Set_MasterSlaveModeInactive( tim_PeriphId_t periphId )
  *
  * \param periphId   [in]: Timer peripheral identification, value from \ref tim_PeriphId_t
  *                         (timer with slave mode controller).
- * \param modeState [out]: Pointer to store master / slave mode state. Must not be NULL.
+ * \param modeState [out]: Pointer to store master / slave mode state. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -2984,10 +2984,10 @@ tim_RequestState_t Tim_Set_SlaveMode( tim_PeriphId_t periphId, tim_SlaveMode_t s
  *
  * \param periphId      [in]: Timer peripheral identification, value from \ref tim_PeriphId_t
  *                            (timer with slave mode controller).
- * \param slaveMode    [out]: Pointer to store slave mode. Must not be NULL.
+ * \param slaveMode    [out]: Pointer to store slave mode. Must not be TIM_NULL_PTR.
  * \param triggerInput [out]: Pointer to store trigger input, item of \ref tim_ExtClkSource_t of the
  *                            timer (\ref TIM_TRIGGER_INPUT_UNUSED if slave mode is disabled).
- *                            Must not be NULL.
+ *                            Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -3095,7 +3095,7 @@ tim_RequestState_t Tim_Get_SlaveMode( tim_PeriphId_t periphId, tim_SlaveMode_t *
  * \pre   Timer counter must be disabled; otherwise \ref TIM_REQUEST_ERROR
  *        (checked by \ref Tim_Set_ClockSource before any register is changed).
  *
- * \param timConfig [in]: Pointer to structure containing timer peripheral configuration. Must not be NULL.
+ * \param timConfig [in]: Pointer to structure containing timer peripheral configuration. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -3350,7 +3350,7 @@ tim_RequestState_t Tim_InitBase( tim_PeriphConfig_t * const timConfig )
  *        output, output compare or input capture.
  *
  * \param periphId      [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
- * \param channelConfig [in]: Timer channel configuration. Must not be NULL.
+ * \param channelConfig [in]: Timer channel configuration. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -3444,7 +3444,7 @@ tim_RequestState_t Tim_InitChannel( tim_PeriphId_t periphId, tim_ChannelConfig_t
  *        otherwise \ref TIM_REQUEST_ERROR and no register is changed.
  *
  * \param periphId      [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
- * \param channelConfig [in]: Timer channel configuration. Must not be NULL.
+ * \param channelConfig [in]: Timer channel configuration. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -3492,7 +3492,7 @@ tim_RequestState_t Tim_Set_Mode_InputCapture( tim_PeriphId_t periphId, tim_Chann
  *        \ref TIM_REQUEST_ERROR and no register is changed.
  *
  * \param periphId      [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
- * \param encoderConfig [in]: Encoder interface configuration. Must not be NULL.
+ * \param encoderConfig [in]: Encoder interface configuration. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -3662,7 +3662,7 @@ tim_RequestState_t Tim_Set_Mode_Encoder( tim_PeriphId_t periphId, const tim_Enco
  *        register is changed.
  *
  * \param periphId   [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
- * \param hallConfig [in]: Hall sensor interface configuration. Must not be NULL.
+ * \param hallConfig [in]: Hall sensor interface configuration. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -3811,7 +3811,7 @@ tim_RequestState_t Tim_Set_Mode_HalSensor( tim_PeriphId_t periphId, const tim_Ha
  *
  * \param periphId      [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
  * \param channelConfig [in]: Timer channel configuration (PWM channel mode from
- *                            \ref tim_ChannelMode_t). Must not be NULL.
+ *                            \ref tim_ChannelMode_t). Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -3856,7 +3856,7 @@ tim_RequestState_t Tim_Set_Mode_Pwm( tim_PeriphId_t periphId, tim_ChannelConfig_
  *
  * \param periphId      [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
  * \param channelConfig [in]: Timer channel configuration (\ref TIM_CHANNEL_MODE_OUTPUT_FORCED_ACTIVE
- *                            or \ref TIM_CHANNEL_MODE_OUTPUT_FORCED_INACTIVE). Must not be NULL.
+ *                            or \ref TIM_CHANNEL_MODE_OUTPUT_FORCED_INACTIVE). Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -3892,7 +3892,7 @@ tim_RequestState_t Tim_Set_Mode_ForcedOutput( tim_PeriphId_t periphId, tim_Chann
  *
  * \param periphId      [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
  * \param channelConfig [in]: Timer channel configuration (output compare channel mode from
- *                            \ref tim_ChannelMode_t). Must not be NULL.
+ *                            \ref tim_ChannelMode_t). Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -3922,7 +3922,7 @@ tim_RequestState_t Tim_Set_Mode_OutputCompare( tim_PeriphId_t periphId, tim_Chan
  * divider \ref TIM_PRESCALER_MIN), rounded to the nearest nanosecond.
  *
  * \param periphId  [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
- * \param stepTime [out]: Pointer to store minimal step time in ns. Must not be NULL.
+ * \param stepTime [out]: Pointer to store minimal step time in ns. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -3942,7 +3942,7 @@ tim_RequestState_t Tim_Get_TimStepTimeMin( tim_PeriphId_t periphId, tim_Time_ns_
  * (\ref TIM_PRESCALER_MAX + 1), rounded to the nearest nanosecond.
  *
  * \param periphId  [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
- * \param stepTime [out]: Pointer to store maximal step time in ns. Must not be NULL.
+ * \param stepTime [out]: Pointer to store maximal step time in ns. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR (also if step time
@@ -4111,7 +4111,7 @@ tim_RequestState_t Tim_Set_PwmMode_DutyCycle( tim_PeriphId_t periphId, tim_Chann
  *
  * \param periphId   [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
  * \param channelId  [in]: Timer channel identification, value from \ref tim_ChannelId_t.
- * \param dutyCycle [out]: Pointer to store duty cycle in hundredths of percent. Must not be NULL.
+ * \param dutyCycle [out]: Pointer to store duty cycle in hundredths of percent. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -4236,7 +4236,7 @@ tim_RequestState_t Tim_Set_ChannelMode( tim_PeriphId_t periphId, tim_ChannelId_t
  * \param periphId     [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
  * \param channelId    [in]: Timer channel identification, value from \ref tim_ChannelId_t.
  * \param channelMode [out]: Pointer to store channel mode (\ref TIM_CHANNEL_MODE_INPUT_CAPTURE
- *                           for channel configured as input). Must not be NULL.
+ *                           for channel configured as input). Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR (also for output compare
@@ -4353,7 +4353,7 @@ tim_RequestState_t Tim_Set_CompareValue( tim_PeriphId_t periphId, tim_ChannelId_
  *
  * \param periphId      [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
  * \param channelId     [in]: Timer channel identification, value from \ref tim_ChannelId_t.
- * \param compareValue [out]: Pointer to store compare value. Must not be NULL.
+ * \param compareValue [out]: Pointer to store compare value. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -4538,7 +4538,7 @@ tim_RequestState_t Tim_Set_OutputPolarity( tim_PeriphId_t periphId, tim_OutputId
  *
  * \param periphId        [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
  * \param outputId        [in]: Timer channel output identification, value from \ref tim_OutputId_t.
- * \param outputPolarity [out]: Pointer to store output active level. Must not be NULL.
+ * \param outputPolarity [out]: Pointer to store output active level. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -4618,7 +4618,7 @@ tim_RequestState_t Tim_Set_MainOutputInactive( tim_PeriphId_t periphId )
  *
  * \param periphId     [in]: Timer peripheral identification, value from \ref tim_PeriphId_t
  *                           (timer with break feature).
- * \param outputState [out]: Pointer to store main output state. Must not be NULL.
+ * \param outputState [out]: Pointer to store main output state. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -4660,7 +4660,7 @@ tim_RequestState_t Tim_Get_MainOutputState( tim_PeriphId_t periphId, tim_Functio
  * \param periphId      [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
  * \param channelId     [in]: Timer channel identification, value from \ref tim_ChannelId_t
  *                            (channels 1 - 4 available on the timer).
- * \param captureValue [out]: Pointer to store captured counter value. Must not be NULL.
+ * \param captureValue [out]: Pointer to store captured counter value. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -4977,8 +4977,8 @@ tim_RequestState_t Tim_Set_Mode_InputPwm( tim_PeriphId_t periphId, tim_ChannelId
  *
  * \param periphId      [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
  * \param inputChannel  [in]: Channel with the measured signal (\ref TIM_CHANNEL_1 or \ref TIM_CHANNEL_2).
- * \param frequency    [out]: Pointer to store signal frequency in Hz. Must not be NULL.
- * \param dutyCycle    [out]: Pointer to store duty cycle in hundredths of percent. Must not be NULL.
+ * \param frequency    [out]: Pointer to store signal frequency in Hz. Must not be TIM_NULL_PTR.
+ * \param dutyCycle    [out]: Pointer to store duty cycle in hundredths of percent. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -5145,7 +5145,7 @@ tim_RequestState_t Tim_Set_InputSource( tim_PeriphId_t periphId, tim_ChannelId_t
  * \param periphId     [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
  * \param channelId    [in]: Timer channel identification, value from \ref tim_ChannelId_t.
  * \param inputSource [out]: Pointer to store input source, item of \ref tim_InputSource_t of the
- *                           timer channel. Must not be NULL.
+ *                           timer channel. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -5251,7 +5251,7 @@ tim_RequestState_t Tim_Set_ClockDivision( tim_PeriphId_t periphId, tim_ClockDiv_
  * \brief Returns dead-time and sampling clock (fDTS) division.
  *
  * \param periphId  [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
- * \param clockDiv [out]: Pointer to store clock division. Must not be NULL.
+ * \param clockDiv [out]: Pointer to store clock division. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -5296,7 +5296,7 @@ tim_RequestState_t Tim_Get_ClockDivision( tim_PeriphId_t periphId, tim_ClockDiv_
  *
  * \param periphId  [in]: Timer peripheral identification, value from \ref tim_PeriphId_t
  *                        (timer with encoder interface).
- * \param position [out]: Pointer to store encoder position. Must not be NULL.
+ * \param position [out]: Pointer to store encoder position. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -5462,7 +5462,7 @@ tim_RequestState_t Tim_Set_DeadTime( tim_PeriphId_t periphId, tim_Time_ns_t risi
  *        otherwise \ref TIM_REQUEST_ERROR.
  *
  * \param periphId    [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
- * \param breakConfig [in]: Break configuration. Must not be NULL.
+ * \param breakConfig [in]: Break configuration. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -5970,7 +5970,7 @@ tim_RequestState_t Tim_Set_DmaBurst( tim_PeriphId_t periphId, tim_DmaRequest_t b
  *
  * \param periphId  [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
  * \param dmaReg    [in]: Timer register, value from \ref tim_DmaReg_t.
- * \param regAddr  [out]: Pointer to store register address. Must not be NULL.
+ * \param regAddr  [out]: Pointer to store register address. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -6395,7 +6395,7 @@ tim_RequestState_t Tim_Set_ClockSource( tim_PeriphId_t periphId, tim_ClockSource
  *        use internal clock, \ref TIM_CLOCKSOURCE_INT_CLK is returned for them.
  *
  * \param periphId     [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
- * \param clockSource [out]: Pointer to store timer clock source. Must not be NULL.
+ * \param clockSource [out]: Pointer to store timer clock source. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -6622,7 +6622,7 @@ tim_RequestState_t Tim_Set_AutoreloadInactive( tim_PeriphId_t periphId )
  * \brief Returns auto-reload preload state of timer.
  *
  * \param periphId   [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
- * \param modeState [out]: Pointer to store actual state. Must not be NULL.
+ * \param modeState [out]: Pointer to store actual state. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -6695,7 +6695,7 @@ tim_RequestState_t Tim_Set_OnePulseModeInactive( tim_PeriphId_t periphId )
  * \brief Returns one pulse mode state of timer.
  *
  * \param periphId   [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
- * \param modeState [out]: Pointer to store actual state. Must not be NULL.
+ * \param modeState [out]: Pointer to store actual state. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -6830,7 +6830,7 @@ tim_RequestState_t Tim_Set_OutputInactive( tim_PeriphId_t periphId, tim_OutputId
  *
  * \param periphId   [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
  * \param outputId   [in]: Timer channel output identification, value from \ref tim_OutputId_t.
- * \param modeState [out]: Pointer to store output enable state. Must not be NULL.
+ * \param modeState [out]: Pointer to store output enable state. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -7139,7 +7139,7 @@ static tim_RequestState_t Tim_Config_DmaRequest( tim_PeriphId_t periphId, tim_Dm
  *
  * \param periphId  [in]: Timer peripheral identification (valid, checked by caller).
  * \param deadTime  [in]: Required dead-time in ns.
- * \param dtgReg   [out]: Pointer to store encoded dead-time register value. Must not be NULL.
+ * \param dtgReg   [out]: Pointer to store encoded dead-time register value. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR (dead-time out of range
@@ -7173,17 +7173,17 @@ static tim_RequestState_t Tim_Calc_DeadTimeReg( tim_PeriphId_t periphId, tim_Tim
         {
             *dtgReg = (uint32_t)dtSteps;
         }
-        else if( ( ( TIM_DTG_R2_OFFSET + DT_DELAY_2 ) * TIM_DTG_R2_STEP ) >= dtSteps )
+        else if( ( ( (uint64_t)TIM_DTG_R2_OFFSET + DT_DELAY_2 ) * TIM_DTG_R2_STEP ) >= dtSteps )
         {
             *dtgReg = DT_RANGE_2 | (uint32_t)( ( dtSteps / TIM_DTG_R2_STEP ) - TIM_DTG_R2_OFFSET );
         }
-        else if( ( ( TIM_DTG_R3_OFFSET * TIM_DTG_R3_STEP                ) <= dtSteps ) &&
-                 ( ( ( TIM_DTG_R3_OFFSET + DT_DELAY_3 ) * TIM_DTG_R3_STEP ) >= dtSteps )    )
+        else if( ( ( (uint64_t)TIM_DTG_R3_OFFSET * TIM_DTG_R3_STEP                  ) <= dtSteps ) &&
+                 ( ( ( (uint64_t)TIM_DTG_R3_OFFSET + DT_DELAY_3 ) * TIM_DTG_R3_STEP ) >= dtSteps )    )
         {
             *dtgReg = DT_RANGE_3 | (uint32_t)( ( dtSteps / TIM_DTG_R3_STEP ) - TIM_DTG_R3_OFFSET );
         }
-        else if( ( ( TIM_DTG_R4_OFFSET * TIM_DTG_R4_STEP                ) <= dtSteps ) &&
-                 ( ( ( TIM_DTG_R4_OFFSET + DT_DELAY_4 ) * TIM_DTG_R4_STEP ) >= dtSteps )    )
+        else if( ( ( (uint64_t)TIM_DTG_R4_OFFSET * TIM_DTG_R4_STEP                  ) <= dtSteps ) &&
+                 ( ( ( (uint64_t)TIM_DTG_R4_OFFSET + DT_DELAY_4 ) * TIM_DTG_R4_STEP ) >= dtSteps )    )
         {
             *dtgReg = DT_RANGE_4 | (uint32_t)( ( dtSteps / TIM_DTG_R4_STEP ) - TIM_DTG_R4_OFFSET );
         }
@@ -7210,7 +7210,7 @@ static tim_RequestState_t Tim_Calc_DeadTimeReg( tim_PeriphId_t periphId, tim_Tim
  * \ref TIM_INPUT_FILTER_INACTIVE and \ref TIM_BREAK_MODE_INPUT are valid.
  *
  * \param periphId     [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
- * \param breakConfig  [in]: Break configuration. Must not be NULL.
+ * \param breakConfig  [in]: Break configuration. Must not be TIM_NULL_PTR.
  *
  * \return Returns \ref TIM_REQUEST_OK if parameters are valid and the feature is
  *         available, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -7645,7 +7645,7 @@ static tim_RequestState_t Tim_Check_ChannelId( tim_PeriphId_t periphId, tim_Chan
  * \brief Checks channel configuration for channel mode configuration functions.
  *
  * \param periphId      [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
- * \param channelConfig [in]: Timer channel configuration. Must not be NULL.
+ * \param channelConfig [in]: Timer channel configuration. Must not be TIM_NULL_PTR.
  * \param modeGroup     [in]: Required group of the channel mode, value from \ref tim_ModeGroup_t.
  *
  * \return Returns \ref TIM_REQUEST_OK if the channel exists on the timer and the channel
@@ -8086,8 +8086,8 @@ static tim_RequestState_t Tim_Check_IrqId( tim_PeriphId_t periphId, tim_IrqId_t 
  *
  * \param periphId   [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
  * \param irqLine    [in]: Interrupt group, value from \ref tim_IrqLine_t (except \ref TIM_IRQ_LINE_ALL).
- * \param nvicIrqId [out]: Pointer to store NVIC interrupt line. Must not be NULL.
- * \param nvicIsr   [out]: Pointer to store module interrupt handler of the line. Must not be NULL.
+ * \param nvicIrqId [out]: Pointer to store NVIC interrupt line. Must not be TIM_NULL_PTR.
+ * \param nvicIsr   [out]: Pointer to store module interrupt handler of the line. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if the timer has
  *         NVIC line for the group, otherwise returns \ref TIM_REQUEST_ERROR.
@@ -8658,7 +8658,7 @@ static tim_RequestState_t Tim_Check_OutputId( tim_PeriphId_t periphId, tim_Outpu
  * \param periphId  [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
  * \param channelId [in]: Timer channel identification, value from \ref tim_ChannelId_t.
  *
- * \return Pointer to input remap configuration of the channel, NULL if the
+ * \return Pointer to input remap configuration of the channel, TIM_NULL_PTR if the
  *         channel has no input remap (or identifications are invalid).
  */
 static const tim_InputRemapConfig_t * Tim_Get_InputRemap( tim_PeriphId_t periphId, tim_ChannelId_t channelId )
@@ -8743,7 +8743,7 @@ static tim_RequestState_t Tim_Check_InputSource( tim_PeriphId_t periphId, tim_Ch
  *
  * \param periphId   [in]: Timer peripheral identification, value from \ref tim_PeriphId_t.
  * \param clkDivider [in]: Timer kernel clock divider (\ref TIM_PRESCALER_MIN - \ref TIM_PRESCALER_MAX + 1).
- * \param stepTime  [out]: Pointer to store counter step time in ns. Must not be NULL.
+ * \param stepTime  [out]: Pointer to store counter step time in ns. Must not be TIM_NULL_PTR.
  *
  * \return State of request execution. Returns \ref TIM_REQUEST_OK if request was
  *         success, otherwise returns \ref TIM_REQUEST_ERROR (also if step time
