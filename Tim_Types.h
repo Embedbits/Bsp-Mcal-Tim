@@ -43,38 +43,43 @@
 /* ========================== EXPORTED MACROS =============================== */
 
 /** Encode channel pin configuration into single 16bit bit-mask */
-#define TIM_CHANNEL_PIN_BIT_MASK_ENCODE(CHANNEL_ID,PERIPH_ID,PORT_ID,PIN_ID,AF_ID)  ( ( CHANNEL_ID << TIM_BIT_MASK_CHANNEL_BIT_OFFSET ) | \
-                                                                                      ( PERIPH_ID  << TIM_BIT_MASK_PERIPH_BIT_OFFSET  ) | \
-                                                                                      ( PORT_ID    << TIM_BIT_MASK_PORT_BIT_OFFSET    ) | \
-                                                                                      ( PIN_ID     << TIM_BIT_MASK_PIN_BIT_OFFSET     ) | \
-                                                                                      ( AF_ID      << TIM_BIT_MASK_AF_BIT_OFFSET      )   )
+#define TIM_CHANNEL_PIN_BIT_MASK_ENCODE(CHANNEL_ID,PERIPH_ID,PORT_ID,PIN_ID,AF_ID)  ( ( (uint32_t)(CHANNEL_ID) << TIM_BIT_MASK_CHANNEL_BIT_OFFSET ) | \
+                                                                                      ( (uint32_t)(PERIPH_ID)  << TIM_BIT_MASK_PERIPH_BIT_OFFSET  ) | \
+                                                                                      ( (uint32_t)(PORT_ID)    << TIM_BIT_MASK_PORT_BIT_OFFSET    ) | \
+                                                                                      ( (uint32_t)(PIN_ID)     << TIM_BIT_MASK_PIN_BIT_OFFSET     ) | \
+                                                                                      ( (uint32_t)(AF_ID)      << TIM_BIT_MASK_AF_BIT_OFFSET      )   )
 
 /** Encode timer pin configuration into single 16bit bit-mask */
-#define TIM_TIMER_PIN_BIT_MASK_ENCODE(PERIPH_ID,PORT_ID,PIN_ID,AF_ID)               ( ( PERIPH_ID << TIM_BIT_MASK_PERIPH_BIT_OFFSET ) | \
-                                                                                      ( PORT_ID   << TIM_BIT_MASK_PORT_BIT_OFFSET   ) | \
-                                                                                      ( PIN_ID    << TIM_BIT_MASK_PIN_BIT_OFFSET    ) | \
-                                                                                      ( AF_ID     << TIM_BIT_MASK_AF_BIT_OFFSET     )   )
+#define TIM_TIMER_PIN_BIT_MASK_ENCODE(PERIPH_ID,PORT_ID,PIN_ID,AF_ID)               ( ( (uint32_t)(PERIPH_ID) << TIM_BIT_MASK_PERIPH_BIT_OFFSET ) | \
+                                                                                      ( (uint32_t)(PORT_ID)   << TIM_BIT_MASK_PORT_BIT_OFFSET   ) | \
+                                                                                      ( (uint32_t)(PIN_ID)    << TIM_BIT_MASK_PIN_BIT_OFFSET    ) | \
+                                                                                      ( (uint32_t)(AF_ID)     << TIM_BIT_MASK_AF_BIT_OFFSET     )   )
 
 /** Extract peripheral ID from encoded value */
-#define TIM_BIT_MASK_DECODE_PERIPH(CODED_VAL)               ( ( CODED_VAL >> TIM_BIT_MASK_PERIPH_BIT_OFFSET ) & 0x1F )
+#define TIM_BIT_MASK_DECODE_PERIPH(CODED_VAL)  \
+    ( ( (uint32_t)(CODED_VAL) >> TIM_BIT_MASK_PERIPH_BIT_OFFSET ) & 0x1Fu )
 
 /** Extract channel ID from encoded value */
-#define TIM_BIT_MASK_DECODE_CHANNEL(CODED_VAL)              ( ( CODED_VAL >> TIM_BIT_MASK_CHANNEL_BIT_OFFSET ) & 0x1F )
+#define TIM_BIT_MASK_DECODE_CHANNEL(CODED_VAL)  \
+    ( ( (uint32_t)(CODED_VAL) >> TIM_BIT_MASK_CHANNEL_BIT_OFFSET ) & 0x1Fu )
 
 /** Extract port ID from encoded value */
-#define TIM_BIT_MASK_DECODE_PORT(CODED_VAL)                 ( ( CODED_VAL >> TIM_BIT_MASK_PORT_BIT_OFFSET ) & 0x1F )
+#define TIM_BIT_MASK_DECODE_PORT(CODED_VAL)  \
+    ( ( (uint32_t)(CODED_VAL) >> TIM_BIT_MASK_PORT_BIT_OFFSET ) & 0x1Fu )
 
 /** Extract pin ID from encoded value */
-#define TIM_BIT_MASK_DECODE_PIN(CODED_VAL)                  ( ( CODED_VAL >> TIM_BIT_MASK_PIN_BIT_OFFSET ) & 0x1F )
+#define TIM_BIT_MASK_DECODE_PIN(CODED_VAL)  \
+    ( ( (uint32_t)(CODED_VAL) >> TIM_BIT_MASK_PIN_BIT_OFFSET ) & 0x1Fu )
 
 /** Extract alternative function ID from encoded value */
-#define TIM_BIT_MASK_DECODE_AF(CODED_VAL)                   ( ( CODED_VAL >> TIM_BIT_MASK_AF_BIT_OFFSET ) & 0x1F )
+#define TIM_BIT_MASK_DECODE_AF(CODED_VAL)  \
+    ( ( (uint32_t)(CODED_VAL) >> TIM_BIT_MASK_AF_BIT_OFFSET ) & 0x1Fu )
 
 /** Timer identification bit offset in encoded trigger input / ETR source */
 #define TIM_BIT_MASK_SELECTION_PERIPH_BIT_OFFSET            ( 24u )
 
 /** Encode timer identification and register code of a selection list item into single bit-mask */
-#define TIM_SELECTION_BIT_MASK_ENCODE(PERIPH_ID,CODE)       ( ( (PERIPH_ID) << TIM_BIT_MASK_SELECTION_PERIPH_BIT_OFFSET ) | (CODE) )
+#define TIM_SELECTION_BIT_MASK_ENCODE(PERIPH_ID,CODE)       ( ( (uint32_t)(PERIPH_ID) << TIM_BIT_MASK_SELECTION_PERIPH_BIT_OFFSET ) | (uint32_t)(CODE) )
 
 /** Encode trigger input (slave timer and SMCR.TS code) */
 #define TIM_TRIGGER_INPUT_BIT_MASK_ENCODE(PERIPH_ID,TS_CODE)        TIM_SELECTION_BIT_MASK_ENCODE( PERIPH_ID, TS_CODE )
@@ -92,7 +97,7 @@
 #define TIM_BIT_MASK_INPUT_SOURCE_CHANNEL_BIT_OFFSET        ( 16u )
 
 /** Encode input source (timer, channel and selection code of the TISEL / OR field) */
-#define TIM_INPUT_SOURCE_BIT_MASK_ENCODE(PERIPH_ID,CHANNEL_ID,SEL_CODE)     TIM_SELECTION_BIT_MASK_ENCODE( PERIPH_ID, ( ( (CHANNEL_ID) << TIM_BIT_MASK_INPUT_SOURCE_CHANNEL_BIT_OFFSET ) | (SEL_CODE) ) )
+#define TIM_INPUT_SOURCE_BIT_MASK_ENCODE(PERIPH_ID,CHANNEL_ID,SEL_CODE)     TIM_SELECTION_BIT_MASK_ENCODE( PERIPH_ID, ( ( (uint32_t)(CHANNEL_ID) << TIM_BIT_MASK_INPUT_SOURCE_CHANNEL_BIT_OFFSET ) | (uint32_t)(SEL_CODE) ) )
 
 /** Extract channel identification from an input source item */
 #define TIM_BIT_MASK_DECODE_INPUT_SOURCE_CHANNEL(CODED_VAL) ( ( (uint32_t)(CODED_VAL) >> TIM_BIT_MASK_INPUT_SOURCE_CHANNEL_BIT_OFFSET ) & 0xFFu )
